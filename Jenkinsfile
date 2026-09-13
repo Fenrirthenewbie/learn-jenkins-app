@@ -1,6 +1,10 @@
 pipeline {
     agent any
 
+    environment {
+        NETLIFY_SITE_ID = '19f6c81a-6e5b-4274-883f-415621095e5d'
+    }
+
     stages {
         
         stage('Build') {
@@ -66,6 +70,22 @@ pipeline {
                         }
                     } 
                 }
+            }
+        }
+
+        stage('Deploy') {
+            agent {
+                docker {
+                image 'node:18-alpine'
+                reuseNode true
+                }
+            }
+            steps {
+                sh '''
+                    npm install netlify-cli@20.1.1
+                    node_modules/.bin/netlify --version
+                    echo "Deploying to Netlify SiteID: ${NETLIFY_SITE_ID}"
+                '''
             }
         }
     }
