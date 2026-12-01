@@ -39,7 +39,7 @@ pipeline {
                         sh '''
                         echo "test stage"
                         test -f build/index.html
-                        npm test 
+                        CI=true npm test 
                         '''
                     }
                     post {
@@ -60,8 +60,8 @@ pipeline {
                         sh '''
                         npm install serve
                         node_modules/.bin/serve -s build &
-                        sleep 10
-                        npx playwright test --reporter=html
+                        sleep 1
+                        CI=true npx playwright test --reporter=html
                         '''
                     }
                     post {
