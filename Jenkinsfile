@@ -95,6 +95,7 @@ pipeline {
                     echo "Deploying to Netlify SiteID: ${NETLIFY_SITE_ID}"
                     node_modules/.bin/netlify status 
                     node_modules/.bin/netlify deploy --dir=build --prods
+                    echo "Deployed to Netlify SiteID: ${NETLIFY_SITE_ID}"
                 '''
             }
         }
