@@ -3,6 +3,7 @@ pipeline {
 
     environment {
         NETLIFY_SITE_ID = '19f6c81a-6e5b-4274-883f-415621095e5d'
+        NETLIFY_AUTH_TOKEN = credentials('Netlify-token')
     }
 
     stages {
@@ -66,7 +67,14 @@ pipeline {
                     }
                     post {
                         always {
-                            publishHTML([allowMissing: false, alwaysLinkToLastBuild: false, icon: '', keepAll: false, reportDir: 'playwright-report', reportFiles: 'index.html', reportName: 'Playwright HTML Report', reportTitles: '', useWrapperFileDirectly: true])
+                            publishHTML(target: [
+                                allowMissing: false,
+                                alwaysLinkToLastBuild: true,
+                                keepAll: true,
+                                reportDir: 'playwright-report',
+                                reportFiles: 'index.html',
+                                reportName: "Playwright E2E Report"
+                            ])
                         }
                     } 
                 }
@@ -85,6 +93,7 @@ pipeline {
                     npm install netlify-cli@20.1.1
                     node_modules/.bin/netlify --version
                     echo "Deploying to Netlify SiteID: ${NETLIFY_SITE_ID}"
+                    node_modules/.bin/netlify status 
                 '''
             }
         }
