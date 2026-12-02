@@ -73,7 +73,7 @@ pipeline {
                                 keepAll: true,
                                 reportDir: 'playwright-report',
                                 reportFiles: 'index.html',
-                                reportName: "Playwright E2E Report"
+                                reportName: "Playwright Local E2E Report"
                             ])
                         }
                     } 
@@ -94,10 +94,42 @@ pipeline {
                     node_modules/.bin/netlify --version
                     echo "Deploying to Netlify SiteID: ${NETLIFY_SITE_ID}"
                     node_modules/.bin/netlify status 
-                    node_modules/.bin/netlify deploy --dir=build --prods
+                    node_modules/.bin/netlify deploy --dir=build --prod
                     echo "Deployed to Netlify SiteID: ${NETLIFY_SITE_ID}"
                 '''
             }
+        }
+
+        stage('Production E2E') {
+            agent {
+                docker {
+                image 'mcr.microsoft.com/playwright:v1.63.0-noble'
+                reuseNode true
+
+                }
+            }
+
+            environment {
+                CI_ENVIRONMENT_URL = 'https://tangerine-lily-23d6b1.netlify.app'
+            }
+
+            steps {
+                sh '''
+                CI=true npx playwright test --reporter=html
+                '''
+            }
+            post {
+                always {
+                    publishHTML(target: [
+                        allowMissing: false,
+                        alwaysLinkToLastBuild: true,
+                        keepAll: true,
+                        reportDir: 'playwright-report',
+                        reportFiles: 'index.html',
+                        reportName: "Playwright Production E2E Report"
+                    ])
+                }
+            } 
         }
     }
 }
