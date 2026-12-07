@@ -12,7 +12,7 @@ pipeline {
         stage('Build') {
             agent {
                 docker {
-                image 'node:18-alpine'
+                image 'node:20-alpine'
                 reuseNode true
                 }
             }
@@ -60,7 +60,6 @@ pipeline {
                     }
                     steps {
                         sh '''
-                        npm install serve
                         node_modules/.bin/serve -s build &
                         sleep 1
                         npx playwright test --reporter=html
