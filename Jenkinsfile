@@ -124,7 +124,7 @@ pipeline {
                     echo "Deployed to Netlify SiteID: ${NETLIFY_SITE_ID}"
                 '''
             }
-            }
+            
             post {
                 always {
                     script {
