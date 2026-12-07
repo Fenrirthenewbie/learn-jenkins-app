@@ -100,6 +100,11 @@ pipeline {
             }
         }
 
+        stage('Approval') {
+            steps {
+                input message: 'Approve deployment to production?', ok: 'Deploy to PRODUCTION'
+            }
+        }
 
         stage('Deploy PROD') {
             
@@ -118,6 +123,24 @@ pipeline {
                     node_modules/.bin/netlify deploy --dir=build --prod
                     echo "Deployed to Netlify SiteID: ${NETLIFY_SITE_ID}"
                 '''
+            }
+            }
+            post {
+                always {
+                    script {
+                        // Consultamos la API oficial de Netlify para ver el estado real del sitio en producción
+                        def status = sh(
+                            script: '''
+                                curl -s -H "Authorization: Bearer $NETLIFY_AUTH_TOKEN" \
+                                "https://api.netlify.com/api/v1/sites/$NETLIFY_SITE_ID/deploys?production=true&per_page=1" \
+                                | grep -o '"state":"[^"]*"' | head -n 1
+                            ''',
+                            returnStdout: true
+                        ).trim()
+
+                        echo "Estado real en Netlify Producción: ${status ?: 'No se pudo consultar'}"
+                    }
+                }
             }
         }
 
