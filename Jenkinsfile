@@ -102,7 +102,9 @@ pipeline {
 
         stage('Approval') {
             steps {
-                input message: 'Approve deployment to production?', ok: 'Deploy to PRODUCTION'
+                timeout(time: 15, unit: 'MINUTES') {
+                    input message: 'Approve deployment to production?', ok: 'Deploy to PRODUCTION'
+                }
             }
         }
 
