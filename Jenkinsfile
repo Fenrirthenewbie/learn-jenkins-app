@@ -4,6 +4,7 @@ pipeline {
     environment {
         NETLIFY_SITE_ID = '19f6c81a-6e5b-4274-883f-415621095e5d'
         NETLIFY_AUTH_TOKEN = credentials('Netlify-token')
+        REACT_APP_VERSION = "1.0.${BUILD_ID}"
     }
 
     stages {
@@ -40,7 +41,7 @@ pipeline {
                         sh '''
                         echo "test stage"
                         test -f build/index.html
-                        CI=true npm test 
+                        npm test 
                         '''
                     }
                     post {
@@ -52,7 +53,7 @@ pipeline {
                 stage('E2E') {
                     agent {
                         docker {
-                        image 'mcr.microsoft.com/playwright:v1.63.0-noble'
+                        image 'mcr.microsoft.com/playwright:v1.64.1-noble'
                         reuseNode true
 
                         }
@@ -62,7 +63,7 @@ pipeline {
                         npm install serve
                         node_modules/.bin/serve -s build &
                         sleep 1
-                        CI=true npx playwright test --reporter=html
+                        npx playwright test --reporter=html
                         '''
                     }
                     post {
@@ -84,7 +85,7 @@ pipeline {
         stage('Deploy Staging') {
             agent {
                 docker {
-                image 'mcr.microsoft.com/playwright:v1.63.0-noble'
+                image 'mcr.microsoft.com/playwright:v1.64.1-noble'
                 reuseNode true
 
                 }
@@ -121,19 +122,11 @@ pipeline {
             } 
         }
 
-        stage('Approval') {
-            steps {
-                timeout(time: 15, unit: 'MINUTES') {
-                    input message: 'Approve deployment to production?', ok: 'Deploy to PRODUCTION'
-                }
-            }
-        }
-
 
         stage('Deploy Production') {
             agent {
                 docker {
-                image 'mcr.microsoft.com/playwright:v1.63.0-noble'
+                image 'mcr.microsoft.com/playwright:v1.64.1-noble'
                 reuseNode true
 
                 }
@@ -146,7 +139,7 @@ pipeline {
             steps {
                 sh '''
                 node --version
-                CI=true npx playwright test --reporter=html
+                npx playwright test --reporter=html
                 npm install netlify-cli@20.1.1
                 node_modules/.bin/netlify --version
                 echo "Deploying to Netlify SiteID: ${NETLIFY_SITE_ID}"
