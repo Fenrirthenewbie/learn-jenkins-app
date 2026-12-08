@@ -33,7 +33,7 @@ pipeline {
                 stage('Unit Test'){
                     agent {
                         docker {
-                        image 'node:18-alpine'
+                        image 'node:20-alpine'
                         reuseNode true
                         }
                     }
@@ -60,6 +60,8 @@ pipeline {
                     }
                     steps {
                         sh '''
+                        node_modules/.bin/playwright --version
+                        npm ls @playwright/test playwright playwright-core
                         node_modules/.bin/serve -s build &
                         sleep 1
                         npx playwright test --reporter=html
