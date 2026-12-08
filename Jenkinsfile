@@ -26,6 +26,8 @@ pipeline {
                     npm ls @playwright/test playwright playwright-core
                     npm run build
                 '''
+                stash name: 'test-workspace',
+                    includes: 'build/**,package.json,package-lock.json,src/**,public/**,e2e/**,playwright.config.js'
             }
         }
         
@@ -34,20 +36,24 @@ pipeline {
                 stage('Unit Test'){
                     agent {
                         docker {
-                        image 'node:20-alpine'
+                        image 'mcr.microsoft.com/playwright:v1.64.1-noble'
                         reuseNode true
                         }
                     }
                     steps {
-                        sh '''
-                        echo "test stage"
-                        test -f build/index.html
-                        npm test 
-                        '''
+                        dir('unit-test') {
+                            unstash 'test-workspace'
+                            sh '''
+                            npm ci
+                            echo "test stage"
+                            test -f build/index.html
+                            npm test
+                            '''
+                        }
                     }
                     post {
                         always {
-                            junit 'jest-results/junit.xml'
+                            junit 'unit-test/jest-results/junit.xml'
                     }
                     }
                 }
@@ -60,13 +66,18 @@ pipeline {
                         }
                     }
                     steps {
-                        sh '''
-                        node_modules/.bin/playwright --version
-                        npm ls @playwright/test playwright playwright-core
-                        node_modules/.bin/serve -s build &
-                        sleep 1
-                        npx playwright test --reporter=html
-                        '''
+                        dir('e2e-test') {
+                            unstash 'test-workspace'
+                            sh '''
+                            npm ci
+                            node_modules/.bin/playwright --version
+                            node -p "require('playwright/package.json').version"
+                            npm ls @playwright/test playwright playwright-core
+                            node_modules/.bin/serve -s build &
+                            sleep 1
+                            npx playwright test --reporter=html
+                            '''
+                        }
                     }
                     post {
                         always {
@@ -74,7 +85,7 @@ pipeline {
                                 allowMissing: false,
                                 alwaysLinkToLastBuild: true,
                                 keepAll: true,
-                                reportDir: 'playwright-report',
+                                reportDir: 'e2e-test/playwright-report',
                                 reportFiles: 'index.html',
                                 reportName: "Playwright Local E2E Report"
                             ])
