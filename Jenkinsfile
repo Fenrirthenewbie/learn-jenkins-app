@@ -18,15 +18,13 @@ pipeline {
             }
             steps {
                 sh '''
-                    ls -la
                     node --version
                     npm --version
                     npm ci
-                    git rev-parse HEAD
+                    echo "Jenkins checkout revision: ${GIT_COMMIT:-not-set}"
                     node_modules/.bin/playwright --version
                     npm ls @playwright/test playwright playwright-core
                     npm run build
-                    ls -la
                 '''
             }
         }
